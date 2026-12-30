@@ -72,3 +72,27 @@ study and modify this work for their own use; redistribution, packaging
 or sale requires prior written permission from the copyright holder.
 
 Copyright © 2026 Americo Simoes (OLYSSIPO).
+
+## Optimized 20-layer design (2026-12-30)
+
+Fibonacci-seeded search (differential evolution + local refinement, measured
+Si/SiO2 dispersion, TMM) converged away from the pure Fibonacci word to a
+chirped alternating stack. Pure Fibonacci does **not** beat periodic on all
+metrics; the optimized descendant does, except peak R at 1550 nm where
+periodic is already 1.000000 (a tie at any practical precision).
+
+| Metric | Optimized 20L | Periodic 34L | Fibonacci 34L |
+|---|---|---|---|
+| Layers | 20 | 34 | 34 |
+| Total thickness | 3,903 nm | 6,444 nm | 5,813 nm |
+| R at 1550 nm | 0.999978 | 1.000000 | 0.823 |
+| R>=0.999 bandwidth | 958 nm (1155-2113) | 878 nm | 646 nm |
+| Mean R 1200-2000 nm | 0.999908 | 0.991562 | 0.955945 |
+| Mean R at 45 deg | 0.999222 | 0.969353 | 0.949357 |
+| Tolerance yield (1% sigma, min R>=0.95) | 100% | 0% | 0% |
+
+Full numbers and layer thicknesses: `results/optimized.json`.
+Limits: simulation only, no absorption (k) modelled — claims are restricted
+to >=1200 nm where Si is transparent; no fabrication, roughness, or
+commercial-product comparison has been measured. A 24-layer refined variant
+reaches R>=0.999 over 1306 nm at greater thickness (5,146 nm).
