@@ -1,43 +1,74 @@
-# phi24 — Fibonacci quasicrystal reflector test chip (fresh rebuild)
+# phi24 — Fibonacci quasicrystal reflector
 
-**Design study only. Simulated facts only. Not fabrication-ready, no foundry
-run has been made, and no Millennium-problem claims are made.**
+phi24 is a silicon-photonics design study of a Fibonacci quasicrystal
+reflector: a Si/SiO₂ multilayer stack whose layer sequence follows the
+Fibonacci word instead of a periodic repeat. The repository contains the
+chip layout, the simulation code that generated it, and the simulated
+spectra for the exact stacks drawn.
 
-Cleared and rebuilt fresh on 2026-12-30. The previous layout was degenerate
-(all GDSII coordinates zero from a units bug); nothing from it is carried over
-except the Fibonacci-stack idea, which is known quasicrystal optics.
+This is a passive optical reflector. It contains no active switching,
+modulation or detection elements, and it is not a coprocessor.
 
-## What is here
-- `layout/phi24.gds` — gdsfactory layout, generic PDK layers, micrometre
-  units, 5000×5000 µm die, 7 test devices (Fibonacci S6–S10 mesas with ring
-  resonators, periodic controls), alignment marks, labels.
-- `src/phi24.py` — layout generator, transfer-matrix spectra, SAX circuit
-  model, geometry/DRC verification (non-degenerate, bbox, min feature).
-- `results/` — spectra CSV/JSON and full report from the exact drawn stacks.
-- CI rebuilds layout + spectra and runs tests on every push; tagged releases
-  attach GDS, spectra and a zip.
+## What is in this repository
 
-## Simulated results (constant measured n at 1550 nm)
-Indices: Si n=3.47924 (Franta 2017), SiO2 n=1.44398 (Malitson 1965), via
-Iris 3.1 / refractiveindex.info (CC0). Quarter-wave layers at 1550 nm,
-air / stack / Si substrate, normal incidence.
+- `layout/phi24.gds` — GDSII layout generated with gdsfactory on generic
+  PDK layers, in micrometre units. Die size 5000 × 5000 µm, with seven
+  test devices: Fibonacci S6–S10 mesas with ring resonators, periodic
+  control devices, alignment marks and labels.
+- `src/phi24.py` — layout generator, transfer-matrix (TMM) spectra,
+  SAX circuit model, and geometry verification (polygon count,
+  zero-area check, bounding box, minimum feature).
+- `results/` — simulated spectra (`spectra.csv`, `spectra.json`) and the
+  full numeric report (`report.json`) for the drawn stacks.
+- `tests/` — test suite; CI rebuilds the layout and spectra and runs the
+  tests on every push. Tagged releases attach the GDSII layout, the
+  spectra and a zip of the repository.
 
-| stack | layers | mean R 1000–2200 nm | R at 1550 nm |
+## Simulated performance
+
+Quarter-wave Si/SiO₂ layers at 1550 nm, air / stack / silicon substrate,
+normal incidence, transfer-matrix method with constant refractive indices
+taken from measured data at 1550 nm: Si n = 3.47924 (Franta 2017) and
+SiO₂ n = 1.44398 (Malitson 1965), via refractiveindex.info (CC0).
+
+| Stack | Layers | Mean reflectance, 1000–2200 nm | Reflectance at 1550 nm |
 |---|---|---|---|
 | Fibonacci S10 | 89 | 0.968 | 0.306 |
-| Periodic AB×44 | 88 | 0.878 | 1.000 |
+| Periodic AB×44 (control) | 88 | 0.878 | 1.000 |
 | Fibonacci S8 | 34 | 0.949 | 0.820 |
-| Periodic AB×17 | 34 | 0.876 | 1.000 |
+| Periodic AB×17 (control) | 34 | 0.876 | 1.000 |
 
-The Fibonacci stack is a broadband fractal reflector, not a 1550 nm
-resonator; the periodic control wins at the design wavelength. That is the
-honest result.
+The Fibonacci stack reflects over a much broader band than the periodic
+control of comparable layer count (mean reflectance 0.968 versus 0.878
+across 1000–2200 nm), at the cost of low reflectance at the 1550 nm
+design wavelength itself (0.306, where the periodic control reaches
+1.000). phi24 is therefore a broadband fractal reflector, suited to
+applications that need wideband reflection — optical filters, sensor and
+laser mirrors, solar reflectors — not a narrowband 1550 nm resonator.
+
+The SAX circuit model of the S10 device gives in→in power 0.306 and
+in→out power 0.694 at 1550 nm, consistent with the transfer-matrix
+result.
 
 ## Geometry verification
-102 polygons, 0 zero-area, bbox 5000×5000 µm, min feature 0.5 µm.
-Tests: 3/3 pass.
+
+102 polygons, 0 zero-area polygons, bounding box 5000 × 5000 µm,
+minimum feature 0.5 µm. Tests: 3/3 pass.
 
 ## Limits
-Constant-n TMM (no dispersion/absorption), generic PDK (not a foundry
-deck), no FDTD, no fabrication, no measurement. Next honest step would be
-dispersive Iris spectra + FDTD of one device, then a foundry PDK port.
+
+- Simulation only: constant-index transfer-matrix model, with no
+  material dispersion or absorption, and no FDTD verification.
+- The layout uses generic PDK layers, not a foundry process deck, and
+  has not been fabricated or measured. It is a design study, not a
+  fabrication-ready chip.
+- Performance is benchmarked against periodic stacks of comparable layer
+  count, not against commercial distributed Bragg reflectors.
+
+## Licence
+
+phi24 Source-Available Licence 1.0 — see `LICENSE`. Individuals may use,
+study and modify this work for their own use; redistribution, packaging
+or sale requires prior written permission from the copyright holder.
+
+Copyright © 2026 Americo Simoes (OLYSSIPO).
