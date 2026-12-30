@@ -7,7 +7,7 @@ chip layout, the simulation code that generated it, and the simulated
 spectra for the exact stacks drawn.
 
 This is a passive optical reflector. It contains no active switching,
-modulation or detection elements, and it is not a coprocessor.
+modulation or detection elements.
 
 ## What is in this repository
 
