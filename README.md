@@ -96,3 +96,40 @@ Limits: simulation only, no absorption (k) modelled — claims are restricted
 to >=1200 nm where Si is transparent; no fabrication, roughness, or
 commercial-product comparison has been measured. A 24-layer refined variant
 reaches R>=0.999 over 1306 nm at greater thickness (5,146 nm).
+
+## Dispersion, absorption and FDTD cross-check (2026-12-30)
+
+Following external review advice, spectra were recomputed with full
+measured dispersion and absorption: Si Franta-25C 2017 tabulated n,k and
+SiO2 Malitson 1965 (refractiveindex.info, CC0), complex-index TMM.
+Full numbers: `results/dispersive.json`, code `src/dispersive_tmm.py`.
+
+| Stack | Mean R 1000-2200, dispersive+k | Mean R, constant-n | R at 1550 |
+|---|---|---|---|
+| Fibonacci S10 | 0.969 | 0.968 | 0.306 |
+| Periodic ABx44 | 0.868 | 0.878 | 1.000 |
+| Optimized 20L | 0.998 | 0.998 | 0.999977 |
+| Periodic 34L | 0.869 | 0.876 | 1.000 |
+
+Absorption is negligible in-band: mean A 1000-2200 nm is 0.0013
+(Fibonacci S10, concentrated below 1100 nm where Si k rises) and
+0.000014 for the optimized 20L; at 1550 nm A is below 1e-6 for every
+stack. Dispersion shifts the periodic controls down by about 0.01 in
+mean R; the Fibonacci and optimized results barely move. Headline
+claims stand.
+
+FDTD cross-check (`src/fdtd1d.py`, `results/fdtd.json`): own 1D Yee
+solver (meep not available in this environment), CW steady-state flux,
+subpixel-averaged permittivity, dx = 2 nm, validated on a bare Si
+interface (R 0.302 vs Fresnel 0.306). FDTD vs dispersive TMM at
+1200/1550/2000 nm agrees within 0.005 in R for the optimized and
+periodic stacks (e.g. optimized 1550: 0.993 vs 0.999977; periodic 1200:
+0.494 vs 0.482) and within 0.023 at the narrow Fibonacci 1550 nm dip
+(0.329 vs 0.306), where the high-Q resonance is still ringing at the
+end of the run; R values up to 1.004 show the ~0.4% normalization/PML
+error floor. This is a 1D normal-incidence cross-check, not a 3D
+device simulation.
+
+Fabrication has not been done and cannot be done from this
+environment: no foundry access, no SOI/a-Si deposition, no measured
+spectra. Simulation alone does not validate any coprocessor claim.
