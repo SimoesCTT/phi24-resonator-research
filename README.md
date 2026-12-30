@@ -133,3 +133,34 @@ device simulation.
 Fabrication has not been done and cannot be done from this
 environment: no foundry access, no SOI/a-Si deposition, no measured
 spectra. Simulation alone does not validate any coprocessor claim.
+
+## Time-in-the-structure redesign (2026-12-30, v1.3.0)
+
+Group delay was put inside the merit function, not compensated afterwards.
+Alternating Si/SiO2 layer thicknesses were optimised (differential
+evolution + L-BFGS-B/Powell) for reflectance **and** reflection
+group-delay flatness, tau_r(lambda) = -d(arg r)/d(omega), over
+1200-2000 nm with dispersive measured n,k (Si Franta 2017, SiO2
+Malitson 1965, refractiveindex.info CC0). Code: `src/time_design.py`;
+full numbers and layer thicknesses: `results/time_design.json`.
+
+| Stack | Layers | Thickness | Mean R 1200-2000 | Min R | R>=0.999 width | tau_r RMS dev | tau_r p95-p5 | Pulse fidelity (400 nm FWHM) |
+|---|---|---|---|---|---|---|---|---|
+| v1.2 optimized | 20 | 3,903 nm | 0.999903 | 0.999124 | 953 nm | 19.49 fs | 64.5 fs | 0.829 |
+| v1.2 refined | 24 | 5,146 nm | 0.999904 | 0.999781 | 1,108 nm | 29.35 fs | 93.1 fs | 0.955 |
+| **time24** | 24 | 4,787 nm | 0.999843 | 0.999319 | 1,005 nm | **3.18 fs** | **8.8 fs** | **0.990** |
+| **time28** | 28 | 5,590 nm | 0.999885 | 0.999185 | 1,002 nm | **3.11 fs** | **7.7 fs** | **0.990** |
+| **time34** | 34 | 7,085 nm | 0.999984 | 0.998865 | 399 nm | **0.91 fs** | **2.8 fs** | **0.999** |
+
+The entire timed-mirror design improves: group-delay variation falls
+6-9x at 24/28 layers (32x at 34), reflected 400 nm-FWHM pulse fidelity
+rises from 0.829/0.955 to 0.990+, mean R at 45 degrees and 1%-sigma
+thickness tolerance yield (100%, min R >= 0.99) are maintained, and
+time24 is thinner than the v1.2 refined 24-layer stack. Honest costs:
+time24/time28 mean R is about 0.00006-0.00002 below v1.2 and their
+contiguous R>=0.999 width is about 100 nm narrower than refined24;
+time34 buys sub-femtosecond delay flatness with 34 layers, 7,085 nm
+thickness and a narrow dip to R = 0.9989 inside the band. The chirped
+v1.2 stacks reflect broadly but their penetration depth, hence delay,
+walks with wavelength; designing time into the structure flattens it.
+Simulation only; not fabricated, no commercial-DBR comparison.
